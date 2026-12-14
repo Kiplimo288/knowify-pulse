@@ -363,14 +363,12 @@
   // ---------------------------------------------------------------------
   var STAGE = {
     '#ACTIVE': 'execution', '#PENDING_CHANGES': 'execution',
-    '#LEAD': 'pipeline', '#BIDDING': 'pipeline', '#OUT_FOR_SIGNATURE': 'pipeline', '#PROPOSAL_EXPIRED': 'pipeline'
+    '#LEAD': 'pipeline', '#BIDDING': 'pipeline', '#OUT_FOR_SIGNATURE': 'pipeline', '#PROPOSAL_EXPIRED': 'pipeline', '#REJECTED': 'pipeline'
   };
   // Scheduled phase dates pulled from Knowify (Milestones where Scheduled=true).
   // Most jobs have no scheduled dates on file yet — this list is intentionally short.
   var calendarEvents = [
-    {projectId:3017639,date:"2026-10-19",label:"Procure materials — gas/cryogenic system"},
-    {projectId:3136637,date:"2026-10-16",label:"Casper-area wastewater inspection"},
-    {projectId:2198334,date:"2026-10-14",endDate:"2026-10-16",label:"Installation phase"}
+    {projectId:2198334,date:"2026-12-04",endDate:"2026-12-23",label:"Initial Inspection and Scope Development"}
   ];
 
   // ---------------------------------------------------------------------
@@ -386,24 +384,19 @@
     {id:"sundyne",label:"Sundyne",loc:"Arvada, CO",lat:39.813976,lon:-105.168384,projectIds:[]},
     {id:"upstractor",label:"UPS Tractor Maintenance Shop",loc:"Commerce City, CO",lat:39.7907931,lon:-104.9194803,projectIds:[1850619]},
     {id:"rmasterling",label:"RMA Sterling",loc:"Sterling, CO",lat:40.624425,lon:-103.227429,projectIds:[2066719]},
-    {id:"coorstek",label:"Coors Tek Argon System",loc:"Golden, CO",lat:39.7826362,lon:-105.1779824,projectIds:[]},
+    {id:"coorstek",label:"Coors Tek",loc:"Golden, CO",lat:39.7826362,lon:-105.1779824,projectIds:[3163739]},
     {id:"vagj",label:"VA Hospital Grand Junction",loc:"Grand Junction, CO",lat:39.07868,lon:-108.57531,projectIds:[]},
-    {id:"aerocare",label:"AeroCare",loc:"Longmont, CO",lat:40.1618574,lon:-105.0810243,projectIds:[2427519,3135531]},
-    {id:"cesium",label:"Cesium Astro",loc:"Westminster, CO",lat:39.898044,lon:-105.113084,projectIds:[2198334,2457852,2680740,2805254]},
+    {id:"aerocare",label:"AeroCare",loc:"Longmont, CO",lat:40.1618574,lon:-105.0810243,projectIds:[2427519,2546255]},
+    {id:"websterassoc",label:"Webster and Associates",loc:"Longmont, CO",lat:40.1618704,lon:-105.0810372,projectIds:[3171021]},
+    {id:"cesium",label:"Cesium Astro",loc:"Westminster, CO",lat:39.898044,lon:-105.113084,projectIds:[2198334,2805254]},
     {id:"deeproots",label:"Deep Roots",loc:"Mesquite, NV",lat:36.80554,lon:-114.121962,projectIds:[]},
     {id:"dia",label:"Denver International Airport CUP",loc:"Denver, CO",lat:39.847586,lon:-104.673808,projectIds:[]},
-    {id:"amerigas",label:"AmeriGas",loc:"Commerce City, CO",lat:39.815188,lon:-104.941688,projectIds:[2617390]},
-    {id:"moxtek",label:"MoxTek",loc:"Orem, UT",lat:40.320321,lon:-111.706928,projectIds:[2902775]}
+    {id:"amerigas",label:"AmeriGas",loc:"Commerce City, CO",lat:39.815188,lon:-104.941688,projectIds:[2617390]}
   ];
 
   var recentActivity = [
-    {date:"2026-10-19",projectId:3017639,project:"Carbon County Oxygen System Upgrade",client:"Rocky Mountain Air",text:"Scheduled: procure materials for the gas/cryogenic system."},
-    {date:"2026-10-16",projectId:3136637,project:"Casper Trip 10-15/10-16",client:"Rocky Mountain Air",text:"Scheduled: wastewater inspection trip to Casper, WY."},
-    {date:"2026-10-16",projectId:2198334,project:"Cesium Astro Nitrogen System Revision 3.0",client:"Cesium Astro",text:"Installation phase wraps up today, after starting Oct 14."},
-    {date:"2026-10-13",projectId:2904068,project:"UNC 500 Nitrogen Repairs After Inspection",client:"University of Northern Colorado",text:"Vessel repair finished — drained the tank, replaced the safeties and burst disks, then filled, pressure tested, leak-checked and function-tested it. Job has since closed out."},
-    {date:"2026-10-12",projectId:3127298,project:"RMA Tank 114",client:"Rocky Mountain Air",text:"The reported tank 114 issue wasn't actually at the Denver fill plant as reported — extra travel time spent tracking it down."},
-    {date:"2026-10-11",projectId:2714823,project:"Denver International Airport CUP Gas Detection System Maintenance and Certification",client:"Denver International Airport",text:"A question came in about whether a follow-up sensor replacement/repair on this system was ever tracked — worth checking."},
-    {date:"2026-10-09",projectId:2902775,project:"MoxTek Vaporizer and Final Line Upgrade Oct 2026",client:"Rocky Mountain Air",text:"Teams meeting with Moxtek to finalize scope and schedule."}
+    {date:"2026-12-14",projectId:2758671,project:"Great Scott Electrical Hydrogen form Battery Permit Set, San Francisco",client:"Great Scott Electrical",text:"Scope clarified: this proposal covers a design package only, to support Great Scott Electric's own permit application — built around the Honeywell E3Point gas detection system already on site. Billed hourly against the budget, with Great Scott consulted throughout design."},
+    {date:"2026-12-11",projectId:3163739,project:"Coors Tek Nitrogen and Hydrogen Analysis",client:"Coors Tek GMC-East",text:"Nitrogen sample-gas analysis completed at the Golden site."}
   ];
 
   function fmtWeekday(d){ return d.toLocaleDateString('en-US',{weekday:'short'}); }
@@ -503,73 +496,91 @@
 
   var STATUS_LABEL = {
     '#ACTIVE': 'Active', '#PENDING_CHANGES': 'Pending Change Order', '#LEAD': 'Lead',
-    '#BIDDING': 'Bidding', '#OUT_FOR_SIGNATURE': 'Out for Signature', '#PROPOSAL_EXPIRED': 'Proposal Expired'
+    '#BIDDING': 'Bidding', '#OUT_FOR_SIGNATURE': 'Out for Signature', '#PROPOSAL_EXPIRED': 'Proposal Expired',
+    '#REJECTED': 'Rejected'
   };
 
   var projects = [
-    {id:1850607,name:"RMA Dewars Repair",client:"Rocky Mountain Air",status:"#ACTIVE",pct:71.04,recent:true,phasesRollup:"32 dewars in the repair batch — 24 in progress, 6 not yet started, 1 subcontracted step closed.",summary:"Working through a large batch of cryogenic dewars needing repair, unit by unit. Most units are actively in progress; a handful haven't been started yet.",flag:null},
     {id:1850615,name:"Shop test manifold",client:"Shop",status:"#LEAD",pct:null},
     {id:1850619,name:"UPS Tractor",client:"UPS Tractor Maintenance Shop",status:"#ACTIVE",pct:null,pm:"Joseph E. (Jef) Frick"},
+    {id:1972178,name:"UC Berkely LN2 Pipe, Controls and Detection System",client:"UC Berkley CA",status:"#OUT_FOR_SIGNATURE",pct:null,pm:"Joseph E. (Jef) Frick"},
     {id:2066719,name:"RMA Sterling USP Oxy Truck Fill, Dewar Fill and Analytical",client:"Rocky Mountain Air",status:"#ACTIVE",pct:394.77,pm:"Joseph W (Wes) Frick"},
     {id:2177798,name:"Idaho National Lab LN2 Dewar Filling Safety System",client:"Idaho National Laboratory",status:"#PROPOSAL_EXPIRED",pct:0,pm:"Joseph E. (Jef) Frick"},
-    {id:2198334,name:"Cesium Astro Nitrogen System Revision 3.0",client:"Cesium Astro",status:"#ACTIVE",pct:3.96,pm:"Joseph E. (Jef) Frick",recent:true,phases:[{n:"Initial Inspection and Scope Development",s:"pending"},{n:"Design Phase",s:"pending"},{n:"Permitting",s:"pending"},{n:"Installation",s:"pending",sched:"Oct 14 – 16, 2026"},{n:"Commissioning and Certification",s:"pending"},{n:"Training and Turnover",s:"pending"}],summary:"Trailer and a tank delivered to site per the client's request (Sep 14). Crew is now working the pipeline near the break room and coordinating with a caulking contractor, likely for a wall or roof penetration.",flag:null},
+    {id:2198334,name:"Cesium Astro Nitrogen System Revision 3.0",client:"Cesium Astro",status:"#ACTIVE",pct:3.96,pm:"Joseph E. (Jef) Frick",phases:[{n:"Initial Inspection and Scope Development",s:"pending"},{n:"Design Phase",s:"pending"},{n:"Permitting",s:"pending"},{n:"Installation",s:"pending",sched:"Oct 14 \u2013 16, 2026"},{n:"Commissioning and Certification",s:"pending"},{n:"Training and Turnover",s:"pending"}]},
     {id:2211615,name:"RMA Colorado Springs Oxy Truck Fill, Dewar Fill and Analytical",client:"Rocky Mountain Air",status:"#ACTIVE",pct:null},
     {id:2214190,name:"RMA Laramie USP Truck, Dewar Fill, and Analytics",client:"Rocky Mountain Air",status:"#ACTIVE",pct:null},
     {id:2421936,name:"Technical Support and Consultation",client:"Rocky Mountain Air",status:"#ACTIVE",pct:null},
     {id:2427519,name:"AeroCare - CCX-R20",client:"Rocky Mountain Air",status:"#ACTIVE",pct:null},
-    {id:2457852,name:"Cesium Astro Gas Detection",client:"Cesium Astro",status:"#ACTIVE",pct:4.19,pm:"Joseph E. (Jef) Frick",phases:[{n:"Design Phase",s:"pending",sched:"Oct 19 – Nov 8, 2025"},{n:"Permitting",s:"pending",sched:"Nov 10 – 30, 2025"},{n:"Procure Materials",s:"pending",sched:"Oct 20 – Nov 19, 2025"},{n:"Installation",s:"pending",sched:"Nov 30 – Dec 13, 2025"},{n:"Calibrate/Test/Certify Gas Detection System",s:"pending",sched:"Dec 14 – 15, 2025"},{n:"Training and Turnover",s:"pending",sched:"Dec 16 – 17, 2025"}]},
     {id:2494369,name:"KP Seafood Filters for R1052738",client:"King and Prince Seafood",status:"#ACTIVE",pct:0},
     {id:2540251,name:"Oxygen Flow Panel Clean for Oxygen Service",client:"Industrial Control LLC",status:"#ACTIVE",pct:38.59},
     {id:2545633,name:"Rocky Mountain Respiratory Truck - 7849040",client:"Rocky Mountain Respiratory",status:"#LEAD",pct:null},
     {id:2546255,name:"AeroCare Truck - APL-E42",client:"Aero Care",status:"#ACTIVE",pct:null},
-    {id:2586950,name:"Dragon Products Final Line Replacement",client:"Rocky Mountain Air",status:"#PROPOSAL_EXPIRED",pct:0},
+    {id:2586950,name:"Dragon Products Final Line Replacement",client:"Rocky Mountain Air",status:"#OUT_FOR_SIGNATURE",pct:0},
     {id:2617390,name:"AmeriGas Automated C3H8 Fill Line Detection and Safety",client:"Amerigas",status:"#ACTIVE",pct:0,pm:"Joseph E. (Jef) Frick"},
-    {id:2640029,name:"All Points North Oxygen Relocation Revision 3.0",client:"Rocky Mountain Air",status:"#ACTIVE",pct:0.18,recent:true,phases:[{n:"Design Phase",s:"pending"},{n:"Procure Materials",s:"pending",sched:"Aug 19, 2026"},{n:"Relocate Existing Medical Oxygen System (+ vaporizer, vape cycler, final line, expanded reserve)",s:"pending"},{n:"Commissioning and Certification",s:"pending"},{n:"Training and Turnover",s:"pending"},{n:"Install 400' 1.5\" Supply Pipe to New Tie-In Point",s:"pending"},{n:"Third-Party Medical Gas Purity Certification",s:"pending"},{n:"Documentation",s:"pending"}],summary:"Early days on this relocation — materials procurement underway, no installation activity logged yet."},
-    {id:2664618,name:"Pye Barker CO2 System Relocation",client:"General Air Service and Supply",status:"#ACTIVE",pct:20.74,pm:"Steve Cather",recent:true,phases:[{n:"Design Phase",s:"pending"},{n:"Permitting",s:"pending"},{n:"Procure Materials",s:"pending"},{n:"Cryogenic System Installation",s:"pending"},{n:"Commissioning and Certification (ASME B31.3 leak test)",s:"pending"},{n:"Install Required Signage",s:"pending"},{n:"Gas Detection and Control System Phase",s:"pending"}]},
+    {id:2640029,name:"All Points North Oxygen Relocation Revision 3.0",client:"Rocky Mountain Air",status:"#ACTIVE",pct:0.18,phases:[{n:"Design Phase",s:"pending"},{n:"Procure Materials",s:"pending",sched:"Aug 19, 2026"},{n:"Relocate Existing Medical Oxygen System (+ vaporizer, vape cycler, final line, expanded reserve)",s:"pending"},{n:"Commissioning and Certification",s:"pending"},{n:"Training and Turnover",s:"pending"},{n:"Install 400' 1.5\" Supply Pipe to New Tie-In Point",s:"pending"},{n:"Third-Party Medical Gas Purity Certification",s:"pending"},{n:"Documentation",s:"pending"}]},
+    {id:2664618,name:"Pye Barker CO2 System Relocation",client:"General Air Service and Supply",status:"#ACTIVE",pct:20.74,pm:"Steve Cather",phases:[{n:"Design Phase",s:"pending"},{n:"Permitting",s:"pending"},{n:"Procure Materials",s:"pending"},{n:"Cryogenic System Installation",s:"pending"},{n:"Commissioning and Certification (ASME B31.3 leak test)",s:"pending"},{n:"Install Required Signage",s:"pending"},{n:"Gas Detection and Control System Phase",s:"pending"}]},
     {id:2674214,name:"KP Seafood Spares for PO R1053923",client:"King and Prince Seafood",status:"#ACTIVE",pct:0},
-    {id:2680740,name:"Cesium Astro LN2 System Change Orders #2 and #3",client:"Cesium Astro",status:"#ACTIVE",pct:1.77,recent:true,phases:[{n:"Procure Materials",s:"pending"},{n:"Install Vacuum Insulated Pipe System for LN2",s:"pending",sched:"Sep 14 – 18, 2026"}],summary:"Materials procurement in progress; the LN2 vacuum-insulated pipe install is scheduled for Sep 14–18."},
-    {id:2702752,name:"Copy of RMA Dewars Repair",client:"Rocky Mountain Air",status:"#ACTIVE",pct:147.43,recent:true,phasesRollup:"A second, larger dewar-repair batch — logged in Knowify but not yet started as of this snapshot.",summary:"A follow-on batch of dewar repairs has been logged; no work against it yet as of the last check."},
-    {id:2735193,name:"MRI Global Vacuum Insulated Pipe (RFQ# RO-031226-Rev 0)",client:"MRI Global",status:"#ACTIVE",pct:0,recent:true},
-    {id:2736381,name:"Sundyne HP N2 Cyls Upgrades and Maintenance",client:"Sundyne",status:"#OUT_FOR_SIGNATURE",pct:0},
+    {id:2702752,name:"Copy of RMA Dewars Repair",client:"Rocky Mountain Air",status:"#ACTIVE",pct:147.43,phasesRollup:"A second, larger dewar-repair batch \u2014 logged in Knowify but not yet started as of this snapshot."},
+    {id:2735193,name:"MRI Global Vacuum Insulated Pipe (RFQ# RO-031226-Rev 0)",client:"MRI Global",status:"#ACTIVE",pct:0},
+    {id:2736381,name:"Sundyne HP N2 Cyls Upgrades and Maintenance",client:"Sundyne",status:"#PROPOSAL_EXPIRED",pct:0},
+    {id:2758671,name:"Great Scott Electrical Hydrogen form Battery Permit Set, San Francisco",client:"Great Scott Electrical",status:"#ACTIVE",pct:null,recent:true,summary:"Scope clarified for the permit-package design: built around the Honeywell E3Point gas detection system already on site. Great Scott Electric is to be consulted before and during design; billed hourly against the stated budget."},
     {id:2779367,name:"KP Seafood PO R1044389",client:"King and Prince Seafood",status:"#ACTIVE",pct:0},
     {id:2779422,name:"KP Seafood PO R1054294",client:"King and Prince Seafood",status:"#ACTIVE",pct:0},
-    {id:2788629,name:"Cesium Astro 9000 Gallon Installation",client:"Rocky Mountain Air",status:"#PROPOSAL_EXPIRED",pct:12.12,recent:true},
+    {id:2788629,name:"Cesium Astro 9000 Gallon Installation",client:"Rocky Mountain Air",status:"#PROPOSAL_EXPIRED",pct:12.12},
     {id:2800167,name:"Restore Boulder Removal and Transport",client:"Rocky Mountain Air",status:"#PROPOSAL_EXPIRED",pct:1.66},
     {id:2805252,name:"Cesium Astro Change Order 4 - Design Related Changes",client:"Cesium Astro",status:"#BIDDING",pct:0},
-    {id:2805254,name:"Cesium Astro Change Order 5",client:"Cesium Astro",status:"#ACTIVE",pct:5.48,recent:true,summary:"Pipe installed, an outdoor Gentex strobe mounted, and hangers put up for the insulated header (Sep 29)."},
+    {id:2805254,name:"Cesium Astro Change Order 5",client:"Cesium Astro",status:"#ACTIVE",pct:5.48},
     {id:2852899,name:"KP Seafood PO#R1054790",client:"King and Prince Seafood",status:"#ACTIVE",pct:0},
     {id:2852998,name:"KP Seafood PO#R1054817",client:"King and Prince Seafood",status:"#ACTIVE",pct:110.34},
-    {id:2859014,name:"Cesium Astro 5500 Liter Install",client:"Rocky Mountain Air",status:"#PROPOSAL_EXPIRED",pct:80.55,recent:true,summary:"Logistics/prep phase — trailer hardware sourced, then the 5500L tank and vaporizer loaded for delivery to Cesium Astro. Nothing flagged as of the last entry."},
     {id:2870553,name:"LNG ISO Vessel Inspection - Olson Greenhouse",client:"Olson Greenhouse",status:"#ACTIVE",pct:0},
     {id:2888214,name:"Red Bird Farms 30% CO2 Balance N2 Blending System (Witt MG 1,000)",client:"Red Bird Farms",status:"#BIDDING",pct:0},
     {id:2901738,name:"HCI Work Flow Template",client:"Safe Gas Systems",status:"#LEAD",pct:0,pm:"Steve Cather"},
-    {id:2902775,name:"MoxTek Forced Air Vaporizer Upgrade",client:"Rocky Mountain Air",status:"#ACTIVE",pct:3.24,recent:true,summary:"Teams meeting held with Moxtek to finalize scope and schedule.",flag:null},
     {id:2904013,name:"UPS Tractor Shop Gas Detection and Control System Repairs",client:"UPS Tractor Maintenance Shop",status:"#PROPOSAL_EXPIRED",pct:0},
-    {id:2904034,name:"Greeley Water CNG Leak",client:"City Of Greeley",status:"#ACTIVE",pct:71.65,recent:true},
-    {id:2947864,name:"Design Phase — Red Bird Farms 30% CO2 Balance N2 Blending System",client:"Red Bird Farms",status:"#PROPOSAL_EXPIRED",pct:0},
-    {id:2998111,name:"Red Bird Farms Vacuum Insulated Piping System Design",client:"Red Bird Farms",status:"#PROPOSAL_EXPIRED",pct:0},
-    {id:3001622,name:"McCook Community Hospital Oxygen System Upgrade",client:"Rocky Mountain Air",status:"#LEAD",pct:0.06,recent:true},
+    {id:2904034,name:"Greeley Water CNG Leak",client:"City Of Greeley",status:"#PENDING_CHANGES",pct:71.65},
+    {id:2920198,name:"AtmosZero Parts Cleaning 1.0",client:"AtmosZero",status:"#REJECTED",pct:null},
+    {id:2947864,name:"Design Phase \u2014 Red Bird Farms 30% CO2 Balance N2 Blending System",client:"Red Bird Farms",status:"#PROPOSAL_EXPIRED",pct:0},
+    {id:2998111,name:"Red Bird Farms Vacuum Insulated Piping System Design",client:"Red Bird Farms",status:"#ACTIVE",pct:0},
+    {id:3001622,name:"McCook Community Hospital Oxygen System Upgrade",client:"Rocky Mountain Air",status:"#LEAD",pct:0.06},
     {id:3006700,name:"KP Seafood - 4 Way Versa Valve",client:"King and Prince Seafood",status:"#ACTIVE",pct:null},
-    {id:3017639,name:"Carbon County Oxygen System Upgrade",client:"Rocky Mountain Air",status:"#LEAD",pct:0},
-    {id:3021709,name:"Denver Gas Management Haz Mat Permit",client:"Denver Gas Management",status:"#ACTIVE",pct:0},
+    {id:3017639,name:"Carbon County Oxygen System Upgrade",client:"Rocky Mountain Air",status:"#ACTIVE",pct:0},
     {id:3027944,name:"USDA Dewars Inspections, Repair and Relief Candy Cane Install",client:"USDA",status:"#BIDDING",pct:0},
     {id:3030705,name:"Olson Greenhouse LNG ISO Relief Replacements",client:"Olson Greenhouse",status:"#ACTIVE",pct:0},
-    {id:3038039,name:"Phillips Plumbing Oxygen Clean Parts",client:"Phillips Plumbing",status:"#PROPOSAL_EXPIRED",pct:null},
-    {id:3055340,name:"Modera Parking Structure Gas Detection System Inspection",client:"Modera West Wash Park",status:"#OUT_FOR_SIGNATURE",pct:0,recent:true},
-    {id:3055805,name:"Pico Cyl Analyzer Display Repair",client:"Rocky Mountain Air",status:"#ACTIVE",pct:0,recent:true},
-    {id:3060939,name:"NIST BMF/PIF Outdoor Liquid Nitrogen System Upgrade",client:"National Institute of Standards and Technology (NIST)",status:"#BIDDING",pct:0,recent:true},
-    {id:3063594,name:"Element New VJ Pipe Drop",client:"Element",status:"#OUT_FOR_SIGNATURE",pct:72.78,recent:true,summary:"Materials procurement for the gas/cryogenic system is well underway."},
-    {id:3110017,name:"Daniel Defense Argon Distribution and O2 Deficiency Monitoring",client:"Roberts Oxygen Company",status:"#OUT_FOR_SIGNATURE",pct:0},
+    {id:3055340,name:"Modera Parking Structure Gas Detection System Inspection",client:"Modera West Wash Park",status:"#PROPOSAL_EXPIRED",pct:0},
+    {id:3055805,name:"Pico Cyl Analyzer Display Repair",client:"Rocky Mountain Air",status:"#ACTIVE",pct:0},
+    {id:3060939,name:"NIST BMF/PIF Outdoor Liquid Nitrogen System Upgrade",client:"National Institute of Standards and Technology (NIST)",status:"#BIDDING",pct:0},
+    {id:3063594,name:"Element New VJ Pipe Drop",client:"Element",status:"#ACTIVE",pct:72.78},
     {id:3112919,name:"D-Cubed Space LN2 Project Design and Permitting",client:"Rocky Mountain Air",status:"#OUT_FOR_SIGNATURE",pct:null},
     {id:3112993,name:"D-Cubed Space Vacuum Insulated (Reconditioned) LN2 Safety Shutdown Valve and VI Hose",client:"Rocky Mountain Air",status:"#OUT_FOR_SIGNATURE",pct:0},
-    {id:3113000,name:"D-Cubed Space Oxygen Deficiency Monitoring",client:"Rocky Mountain Air",status:"#BIDDING",pct:0},
-    {id:3115109,name:"Pall Filtration Hydrogen Chloride and Hydrogen Bromide Gas Cabinets w/ Manifolds, Controls, Gas Detection and Abatement",client:"Pall Filtration",status:"#OUT_FOR_SIGNATURE",pct:0,pm:"Joseph E. (Jef) Frick"},
-    {id:3123955,name:"Sheridan Wyoming VA Hospital",client:"Rocky Mountain Air",status:"#LEAD",pct:null},
-    {id:3128899,name:"Hotchkiss Fish Hatchery Oxygen Tank Maintenance List from Follow Up",client:"Rocky Mountain Air",status:"#OUT_FOR_SIGNATURE",pct:0},
-    {id:3128905,name:"GJ Area Return for Maint After Inspections Performed 9/14-9/19",client:"Rocky Mountain Air",status:"#OUT_FOR_SIGNATURE",pct:0},
-    {id:3129136,name:"D-Cubed Space Oxygen Deficiency Monitoring - Macurco",client:"Rocky Mountain Air",status:"#OUT_FOR_SIGNATURE",pct:0},
-    {id:3135531,name:"Multi Site Repair and/or Inspection Trip",client:"Safe Gas Systems",status:"#ACTIVE",pct:null,recent:true,pm:"Benjamin Morgan"},
-    {id:3136637,name:"Casper Trip 10-15/10-16",client:"Rocky Mountain Air",status:"#LEAD",pct:null,recent:true,pm:"Benjamin Morgan"}
+    {id:3113000,name:"D-Cubed Space Oxygen Deficiency Monitoring",client:"Rocky Mountain Air",status:"#OUT_FOR_SIGNATURE",pct:0},
+    {id:3115109,name:"Pall Filtration Hydrogen Chloride and Hydrogen Bromide Gas Cabinets w/ Manifolds, Controls, Gas Detection and Abatement",client:"Pall Filtration",status:"#PROPOSAL_EXPIRED",pct:0,pm:"Joseph E. (Jef) Frick"},
+    {id:3123955,name:"Sheridan Wyoming VA Hospital",client:"Rocky Mountain Air",status:"#PROPOSAL_EXPIRED",pct:null},
+    {id:3128899,name:"Hotchkiss Fish Hatchery Oxygen Tank Maintenance List from Follow Up",client:"Rocky Mountain Air",status:"#PROPOSAL_EXPIRED",pct:0},
+    {id:3128905,name:"GJ Area Return for Maint After Inspections Performed 9/14-9/19",client:"Rocky Mountain Air",status:"#PROPOSAL_EXPIRED",pct:0},
+    {id:3129136,name:"D-Cubed Space Oxygen Deficiency Monitoring - Macurco",client:"Rocky Mountain Air",status:"#PROPOSAL_EXPIRED",pct:0},
+    {id:3136637,name:"Casper Trip 10-15/10-16",client:"Rocky Mountain Air",status:"#ACTIVE",pct:null,pm:"Benjamin Morgan"},
+    {id:3143203,name:"Wagner Welding Repairs",client:"Buckeye Welding",status:"#ACTIVE",pct:null},
+    {id:3145182,name:"Borderlands Casino CO2 System Design",client:"Borderlands Casino",status:"#PROPOSAL_EXPIRED",pct:null},
+    {id:3157216,name:"UC Boulder Chem Dept Hydrogen Manifold and Safety Systems",client:"US Engineering",status:"#PROPOSAL_EXPIRED",pct:null,pm:"Joseph E. (Jef) Frick"},
+    {id:3163739,name:"Coors Tek Nitrogen and Hydrogen Analysis",client:"Coors Tek GMC-East",status:"#ACTIVE",pct:null,recent:true,summary:"Nitrogen sample-gas analysis completed at the Coors Tek (Golden) site on Dec 11."},
+    {id:3170748,name:"Dragon Products Repairs of Tanks After Inspection",client:"Rocky Mountain Air Solutions",status:"#PROPOSAL_EXPIRED",pct:null},
+    {id:3171021,name:"Webster And Associates Helium Filtration Skid",client:"Webster and Associates",status:"#ACTIVE",pct:null,pm:"Joseph E. (Jef) Frick"},
+    {id:3171146,name:"Central Wyoming Water Maintenance After Inspection",client:"Rocky Mountain Air Solutions",status:"#PROPOSAL_EXPIRED",pct:null},
+    {id:3185487,name:"D-Cubed Space Oxygen Deficiency Monitoring-Gas Lab",client:"Rocky Mountain Air Solutions",status:"#OUT_FOR_SIGNATURE",pct:null},
+    {id:3188311,name:"Xcimer Safety Training",client:"Xcimer ",status:"#PROPOSAL_EXPIRED",pct:null},
+    {id:3188535,name:"Xcimer Safety Training-Tucson AZ",client:"Xcimer ",status:"#PROPOSAL_EXPIRED",pct:null},
+    {id:3193803,name:"Sidney Regional Medical Center-Temp Supply",client:"Rocky Mountain Air Solutions",status:"#ACTIVE",pct:null},
+    {id:3196534,name:"Brookside Inn Oxygen USP System Upgrade",client:"Buckeye Welding",status:"#PROPOSAL_EXPIRED",pct:null},
+    {id:3199018,name:"StoritFresh Prototype CO2 and N2 Flow Control Panels",client:"StoritFresh",status:"#ACTIVE",pct:null},
+    {id:3201582,name:"RMA Salt Lake City Acetylene Detection Repairs",client:"Rocky Mountain Air Solutions",status:"#BIDDING",pct:null},
+    {id:3202403,name:"Nucor Tower Shop Tank Farm",client:"Rocky Mountain Air Solutions",status:"#OUT_FOR_SIGNATURE",pct:null},
+    {id:3204730,name:"Exoterra Resource LN2 Equipment",client:"Exoterra Resource",status:"#OUT_FOR_SIGNATURE",pct:null},
+    {id:3215428,name:"Dragon Products Blender Supply Upgrade",client:"Rocky Mountain Air Solutions",status:"#OUT_FOR_SIGNATURE",pct:null},
+    {id:3221098,name:"Coors Tek Mobile Analytical Services",client:"Coors Tek GMC-East",status:"#OUT_FOR_SIGNATURE",pct:null},
+    {id:3229263,name:"MMG Sheridan Wyoming VA Hospital",client:"Mountain Medical Gas",status:"#OUT_FOR_SIGNATURE",pct:null},
+    {id:3229773,name:"Denco Co2 Enrichment and Safety System",client:"Denco LLC",status:"#OUT_FOR_SIGNATURE",pct:null},
+    {id:3243752,name:"American Supercritical Bulk CO2, CO2 Detection and Design",client:"American Supercritical",status:"#ACTIVE",pct:null},
+    {id:3245725,name:"Phillips In Vitro Regulators, Tube and Fittings",client:"Phillps Plumbing ",status:"#LEAD",pct:null},
+    {id:3246360,name:"CSU Translational Medicine GFG Gas Detection Repairs and Calibration",client:"CSU Translational Medicine Institute",status:"#OUT_FOR_SIGNATURE",pct:null}
   ];
 
   function stageOf(p) { return STAGE[p.status] || 'pipeline'; }
